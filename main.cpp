@@ -10,7 +10,7 @@ int main() {
     SetTargetFPS(60);
 
     int circleRadius = 20;
-    int circleY = 400;
+    double circleY = 400;
     double circleVelocity = 0;
 
     double gravity = -9.8;
@@ -23,24 +23,26 @@ int main() {
 
         // 2.  Updating Positions
 
+        // Movimiento
+        if (circleY < 780 || circleVelocity != 0) {
+            circleY -= circleVelocity;
+            circleVelocity += gravity * deltaTime;
+        }
+
         // Rebote
-        if (circleY < 820 && circleY > 780) {
-            if (circleVelocity < 0.2 && circleVelocity > -0.2) {
+        if (circleY >= 780) {
+
+            circleY = 780;
+            circleVelocity = -0.6 * circleVelocity;
+
+            if (std::abs(circleVelocity) < 0.5) {
                 circleVelocity = 0;
-                gravity = 0;
-                circleY = 800-circleRadius;
-                std::cout << "ok" << std::endl;
-            }
-            else {
-                circleVelocity = -0.6*circleVelocity;
+                std::cout << "ok";
             }
         }
 
 
 
-        // Movimiento
-        circleY -= circleVelocity;
-        circleVelocity += gravity * deltaTime;
 
 
         //3.  Drawing
