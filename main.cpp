@@ -2,6 +2,7 @@
 #include <raylib.h>
 #include <vector>
 #include <string>
+#include <map>
 
 class Pin {
 public:
@@ -46,6 +47,74 @@ public:
     }
 };
 
+void DrawHeart(float heart_x, float heart_y) {
+    DrawRectangle(heart_x+5, heart_y-5, 20, 5, RED);
+    DrawRectangle(heart_x+45, heart_y-5, 20, 5, RED);
+
+    DrawRectangle(heart_x, heart_y, 30, 10, RED);
+
+    DrawRectangle(heart_x+40, heart_y, 30, 10, RED);
+    DrawRectangle(heart_x, heart_y+5, 70, 15, RED);
+    DrawRectangle(heart_x+5, heart_y+20, 60, 10, RED);
+    DrawRectangle(heart_x+13, heart_y+30, 45, 10, RED);
+    DrawRectangle(heart_x+20, heart_y+40, 30, 5, RED);
+    DrawRectangle(heart_x+25, heart_y+45, 20, 5, RED);
+
+}
+
+class ButtonMenu {
+public:
+    float x, y;
+    float width, height;
+    std::string text;
+    Color foreground;
+    Color background;
+
+    Rectangle GetHitbox() {
+        return {x, y, width, height};
+    }
+
+    void Draw() {
+        DrawRectangle(x, y, width, height, background);
+        DrawText(text.c_str(), x+width/8+10, y+height/8+5, 40, foreground);
+    }
+};
+
+void DrawDeathMenu(int screen_width, int screen_height, int* points, float* time_ball_falls, float* ball_movement, float* pin_velocity, int* hearts, std::vector<Ball>* balls) {
+    std::map<std::string, float> game_settings;
+    ButtonMenu play_again_btn{150, 275, 300, 80, "Play Again", WHITE, GREEN};
+    ButtonMenu exit_btn{200, 475,  200, 80, "Menu", WHITE, GRAY};
+
+    // Clicks
+    Vector2 mousePoint = GetMousePosition();
+
+    bool play_again_btn_hovered = CheckCollisionPointRec(mousePoint, play_again_btn.GetHitbox());
+    bool exit_btn_hovered = CheckCollisionPointRec(mousePoint, exit_btn.GetHitbox());
+
+    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        if (play_again_btn_hovered) {
+            *points = 0.0f;
+            *time_ball_falls = 1.5f;
+            *ball_movement = 500.0f;
+            *pin_velocity = 400.0f;
+            *hearts = 3.0f;
+            balls->clear();
+            std::cout << "CONTINUE" << std::endl;
+        }
+        if (exit_btn_hovered) {
+            std::cout << "END" << std::endl;
+            CloseWindow();
+        }
+    }
+
+    // Draw
+    play_again_btn.Draw();
+    exit_btn.Draw();
+
+}
+
+
+
 Pin pin;
 std::vector<Ball> balls;
 
@@ -69,7 +138,8 @@ int main() {
     // Ball
     float time_count = 0.0f;
     float time_ball_falls = 1.5f;
-    float time_ball_falls_change = 0.25f;
+    float time_ball_falls_change = 0.2f;
+    float ball_movement = 500.0f;
 
 
     InitWindow(screen_width, screen_height, "Bowl!");
@@ -81,13 +151,21 @@ int main() {
         CALCULATE
         */
 
+        // No Hearts
+        if (hearts == 0) {
+            time_ball_falls = 100.0f;
+            ball_movement = 0.0f;
+            pin_velocity = 0.0f;
+            balls.clear();
+        }
+
         float deltaTime = GetFrameTime();
 
 
         // Ball appereance
         time_count += deltaTime;
         if (time_count > time_ball_falls) {
-            Ball b{(float)GetRandomValue(20, screen_width-70), 0, 50, 50, BLUE, DARKBLUE};
+            Ball b{(float)GetRandomValue(5, screen_width-55), 0, 50, 50, BLUE, DARKBLUE};
             balls.push_back(b);
             time_count = 0;
         }
@@ -103,21 +181,12 @@ int main() {
 
         for (int i = balls.size()-1; i >= 0; i--) {
             // Ball Movement
-            balls[i].y += 500 * deltaTime;
+            balls[i].y += ball_movement * deltaTime;
 
             // Check Collision
             if (CheckCollisionRecs(pinHitbox, balls[i].GetHitBox())) {
                 hearts -= 1;
                 balls.erase(balls.begin()+i);
-
-                if (hearts == 0) {
-                    points = 0;
-                    time_ball_falls = 1.5f;
-                    hearts = 3;
-                    balls.clear();
-
-                    break;
-                }
 
             }
 
@@ -126,7 +195,7 @@ int main() {
                 points += 1;
 
                 // Ball Appareance Time
-                if (points % 5 == 0 && time_ball_falls >= 0.5f) {
+                if (points % 5 == 0 && time_ball_falls >= 0.3f) {
                     time_ball_falls -= time_ball_falls_change;
                 }
 
@@ -166,22 +235,22 @@ int main() {
             b.Draw();
         }
         // Points
-        DrawText("Points", screen_width/2-25, 30, 15, WHITE);
-        DrawText(std::to_string(points).c_str(), screen_width/2-25, 50, 100, WHITE);
+        DrawText("Points", screen_width-150, 10, 15, WHITE);
+        DrawText(std::to_string(points).c_str(), screen_width-150, 30, 100, WHITE);
         // Heart
         for (int i = 0; i < hearts; i++) {
-            DrawRectangle(10, 10, 25, 25, RED);
-            DrawRectangle(40, 10, 25, 25, RED);
-            DrawRectangle(25, 20, 25, 25, RED);
+            DrawHeart(80*i, 10);
         }
+        // Death Menu
+        if (hearts == 0) {
+            DrawDeathMenu(screen_width, screen_height, &points, &time_ball_falls, &ball_movement, &pin_velocity, &hearts, &balls);
 
+        }
         EndDrawing();
 
     }
 
     CloseWindow();
-
-
 
     return 0;
 }
