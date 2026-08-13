@@ -79,7 +79,6 @@ public:
         DrawText(text.c_str(), x+width/8+10, y+height/8+5, 40, foreground);
     }
 };
-
 // Game States
 enum States {
     MENU,
@@ -91,7 +90,7 @@ enum States {
 void DrawDeathMenu(int screen_width, int screen_height, States& states) {
     std::map<std::string, float> game_settings;
     ButtonMenu play_again_btn{150, 275, 300, 80, "Play Again", WHITE, GREEN};
-    ButtonMenu exit_btn{200, 475,  200, 80, "Menu", WHITE, GRAY};
+    ButtonMenu exit_btn{200, 475,  200, 80, "Exit", WHITE, RED};
 
     // Clicks
     Vector2 mousePoint = GetMousePosition();
@@ -102,10 +101,8 @@ void DrawDeathMenu(int screen_width, int screen_height, States& states) {
     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
         if (play_again_btn_hovered) {
             states = START;
-            std::cout << "CONTINUE" << std::endl;
         }
         if (exit_btn_hovered) {
-            std::cout << "END" << std::endl;
             CloseWindow();
         }
     }
