@@ -80,7 +80,15 @@ public:
     }
 };
 
-void DrawDeathMenu(int screen_width, int screen_height, int* points, float* time_ball_falls, float* ball_movement, float* pin_velocity, int* hearts, std::vector<Ball>* balls) {
+// Game States
+enum States {
+    MENU,
+    START,
+    GAME,
+    DEATH
+};
+
+void DrawDeathMenu(int screen_width, int screen_height, States& states) {
     std::map<std::string, float> game_settings;
     ButtonMenu play_again_btn{150, 275, 300, 80, "Play Again", WHITE, GREEN};
     ButtonMenu exit_btn{200, 475,  200, 80, "Menu", WHITE, GRAY};
@@ -93,12 +101,7 @@ void DrawDeathMenu(int screen_width, int screen_height, int* points, float* time
 
     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
         if (play_again_btn_hovered) {
-            *points = 0.0f;
-            *time_ball_falls = 1.5f;
-            *ball_movement = 500.0f;
-            *pin_velocity = 400.0f;
-            *hearts = 3.0f;
-            balls->clear();
+            states = START;
             std::cout << "CONTINUE" << std::endl;
         }
         if (exit_btn_hovered) {
@@ -121,6 +124,7 @@ std::vector<Ball> balls;
 int main() {
 
     // Game
+    States game_state = GAME;
     const int screen_width = 600;
     const int screen_height = 800;
     int points = 0;
@@ -150,6 +154,33 @@ int main() {
         /*
         CALCULATE
         */
+
+        // States
+        if (game_state == MENU) {
+            points = 0.0f;
+            time_ball_falls = 0.0f;
+            ball_movement = 0.0f;
+            pin_velocity = 0.0f;
+            hearts = 0.0f;
+            balls.clear();
+        }
+        else if (game_state == START) {
+            points = 0.0f;
+            time_ball_falls = 1.5f;
+            ball_movement = 500.0f;
+            pin_velocity = 400.0f;
+            hearts = 3.0f;
+            balls.clear();
+            game_state = GAME;
+        }
+        else if (game_state == DEATH) {
+            time_ball_falls = 100.0f;
+            ball_movement = 0.0f;
+            pin_velocity = 0.0f;
+            balls.clear();
+        } else {
+
+        }
 
         // No Hearts
         if (hearts == 0) {
@@ -187,6 +218,9 @@ int main() {
             if (CheckCollisionRecs(pinHitbox, balls[i].GetHitBox())) {
                 hearts -= 1;
                 balls.erase(balls.begin()+i);
+                if (hearts == 0) {
+                    game_state = States::DEATH;
+                }
 
             }
 
@@ -242,9 +276,8 @@ int main() {
             DrawHeart(80*i, 10);
         }
         // Death Menu
-        if (hearts == 0) {
-            DrawDeathMenu(screen_width, screen_height, &points, &time_ball_falls, &ball_movement, &pin_velocity, &hearts, &balls);
-
+        if (game_state == DEATH) {
+            DrawDeathMenu(screen_width, screen_height, game_state);
         }
         EndDrawing();
 
